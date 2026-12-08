@@ -1,0 +1,1 @@
+import React from 'react';import {Navigate} from 'react-router-dom';import {useAuth} from '../AuthContext';export default function ProtectedRoute({children,role}){const a=useAuth();return !a.token?<Navigate to="/" replace/>:role&&a.role!==role?<Navigate to="/my-appointments" replace/>:children;}

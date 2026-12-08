@@ -1,0 +1,54 @@
+import React, { lazy, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
+import { AuthProvider } from './AuthContext';
+import NavBar from './components/NavBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import BookAppointmentPage from './pages/BookAppointmentPage';
+import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import './style.css';
+
+const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
+
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <AuthProvider>
+      <NavBar />
+
+      <main>
+        <Routes>
+          <Route path="/" element={<LoginPage />} />
+
+          <Route path="/book" element={
+            <ProtectedRoute>
+              <BookAppointmentPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/my-appointments" element={
+            <ProtectedRoute>
+              <MyAppointmentsPage />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/doctor" element={
+            <ProtectedRoute role="doctor">
+              <Suspense fallback={<p>Loading doctor tools...</p>}>
+                <DoctorPanel />
+              </Suspense>
+            </ProtectedRoute>
+          } />
+
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
+    </AuthProvider>
+  </BrowserRouter>
+);
